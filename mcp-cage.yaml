@@ -1,0 +1,29 @@
+version: "1"
+servers:
+  demo:
+    image: mcp-cage-demo:latest
+    argv:
+      - python3
+      - /app/vulnerable_stdio_mcp.py
+    env_allowlist:
+      - PATH
+      - LANG
+      - LC_ALL
+      - TZ
+      - PYTHONUNBUFFERED
+    resources:
+      mem_limit: "128m"
+      nano_cpus: 500000000
+      pids_limit: 32
+    egress:
+      allowed_domains:
+        - example.com
+        - api.github.com
+        - httpbin.org
+      allowed_ports:
+        - 80
+        - 443
+      max_response_bytes: 2097152
+    allowed_origins:
+      - http://127.0.0.1:8000
+      - http://localhost:8000

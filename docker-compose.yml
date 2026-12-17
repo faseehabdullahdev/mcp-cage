@@ -1,0 +1,47 @@
+services:
+  mcp-cage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mcp-cage:0.1.0
+    container_name: mcp-cage
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - MCP_CAGE_POLICY=/etc/mcp-cage/mcp-cage.yaml
+      - MCP_CAGE_HOST=0.0.0.0
+      - MCP_CAGE_PORT=8000
+      - MCP_CAGE_PROXY_HOST=0.0.0.0
+      - MCP_CAGE_PROXY_PORT=8080
+      - MCP_CAGE_PROXY_CONNECT_HOST=mcp-cage
+      - MCP_CAGE_AUDIT_DB=/var/lib/mcp-cage/audit.db
+      - MCP_CAGE_NETWORK=mcp-cage-internal
+    # On Linux hosts, if UID 10001 cannot access /var/run/docker.sock, add the host docker GID:
+    # group_add:
+    #   - "999"
+    volumes:
+      - ./mcp-cage.yaml:/etc/mcp-cage/mcp-cage.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - mcp-cage-data:/var/lib/mcp-cage
+    networks:
+      - egress_external
+      - mcp-cage-internal
+    restart: unless-stopped
+
+  demo-builder:
+    profiles: ["demo-build"]
+    build:
+      context: .
+      dockerfile: demo/Dockerfile.demo
+    image: mcp-cage-demo:latest
+
+networks:
+  mcp-cage-internal:
+    name: mcp-cage-internal
+    driver: bridge
+    internal: true
+  egress_external:
+    driver: bridge
+
+volumes:
+  mcp-cage-data: {}
